@@ -1,60 +1,82 @@
-# 🏠 Personal Hub — Integrated Routine Management
+# 🏠 Personal Hub (`meu-hub`) — Integrated Routine Management
 
-> Centralizing personal and household data into a single application: shared event scheduling, daily habit consistency tracking, and collaborative shopping list management.
+> Centralizing personal and household data into a single application: shared event scheduling, daily habit consistency tracking, task management, personal finances, and collaborative shopping lists.
 
 ---
 
 ## 📋 About the Project
 
-**Personal Hub** was built to eliminate the friction and context-switching caused by using multiple disconnected apps for everyday tasks. The system consolidates three core pillars of daily organization into a unified, responsive interface, ensuring low-latency state synchronization across household members.
+**Personal Hub (`meu-hub`)** was built to eliminate the friction and context-switching caused by using multiple disconnected apps for everyday routines. Built with **Next.js (App Router)** and **Supabase**, the application consolidates core pillars of personal and household organization into a unified, responsive interface.
 
 ---
 
 ## ✨ Key Features
 
-- **📅 Shared Calendar**
-    - Create, update, and delete events with multi-user support.
-    - Real-time state synchronization to prevent scheduling conflicts.
-    - Filtering by category, priority, and daily/weekly views.
+- **📅 Shared Calendar (`/agenda` & `/api/agenda`)**
+    - Create, update, and manage shared events backed by Next.js Route Handlers (`app/api/agenda/route.js`) and Supabase.
+    - Designed for household/multi-user schedule alignment and conflict prevention.
+    - Date helpers and schedule utilities organized in `lib/dates.js`.
 
-- **📈 Habit Tracker**
-    - Daily goal logging with automated streak calculations and adherence rates.
-    - Historical data aggregation for weekly and monthly consistency metrics.
-    - Support for recurring habits with customizable frequencies.
+- **📈 Habit Tracker (`/tracker`)**
+    - Daily habit logging and consistency tracking powered by domain utilities in `lib/habitos.js`.
+    - Visual tracking of recurring habits, streaks, and adherence over time.
 
-- **🛒 Collaborative Shopping List**
-    - Quick item entry with manual or automated categorization (e.g., Produce, Cleaning, Pantry).
-    - Optimistic UI updates for instant item check-off while shopping.
-    - Frequently purchased items history to speed up list creation.
+- **🛒 Collaborative Shopping List (`/compras`)**
+    - Centralized household shopping list (`app/compras/page.js`) for quick item entry and check-off.
+    - Shared state persisted via Supabase so updates stay synchronized across devices.
+
+- **✅ Task Management (`/tarefas`)**
+    - Dedicated workspace (`app/tarefas/page.js`) to organize and track everyday personal and household to-dos.
+
+- **💰 Personal Finances (`/financas`)**
+    - Expense and budget tracking view (`app/financas/page.js`) supported by currency formatting and financial helpers in `lib/dinheiro.js`.
 
 ---
 
 ## 🏗️ Architecture & Tech Stack
 
-The project follows a decoupled modular architecture, separating the presentation layer from business logic and data persistence.
+The project follows a modular Next.js App Router architecture, separating route views, API route handlers, reusable UI components, and domain/database utilities:
 
-- **Frontend:** `[e.g., React / Next.js / TypeScript / Tailwind CSS]` — Reactive state management and responsive UI.
-- **Backend / API:** `[e.g., Python (FastAPI) / Node.js]` — RESTful API documented via OpenAPI/Swagger, handling business rules and schema validation.
-- **Database:** `[e.g., PostgreSQL / SQLite / Supabase]` — Relational data modeling ensuring referential integrity across users, events, and historical logs.
-- **Infrastructure & Deployment:** `[e.g., Docker / Docker Compose / GitHub Actions]` — Containerized setup for parity between development and production environments.
+- **Framework:** Next.js (App Router) with JavaScript (`.js` / `.mjs`)
+- **Backend / Data Layer:** Next.js Route Handlers (`app/api/*`) and Supabase (`lib/supabase.js`)
+- **Styling & Linting:** Global CSS (`app/globals.css`) and ESLint (`eslint.config.mjs`)
 
 ### Project Structure
 
 ```text
 meu-hub/
-├── backend/                # API and business logic
-│   ├── app/
-│   │   ├── models/         # Database models (ORM)
-│   │   ├── schemas/        # Input/output validation (Pydantic/Zod)
-│   │   ├── routes/         # Endpoints (calendar, habits, shopping)
-│   │   └── services/       # Aggregation and synchronization logic
-│   └── tests/              # Unit and integration tests
-├── frontend/               # Client application
-│   ├── src/
-│   │   ├── components/     # Reusable UI components
-│   │   ├── hooks/          # Custom API consumption hooks
-│   │   └── pages/          # Main Hub views
-└── docker-compose.yml      # Service orchestration
+├── app/
+│   ├── agenda/
+│   │   └── page.js
+│   ├── api/
+│   │   └── agenda/
+│   │       └── route.js
+│   ├── compras/
+│   │   └── page.js
+│   ├── financas/
+│   │   └── page.js
+│   ├── tarefas/
+│   │   └── page.js
+│   ├── tracker/
+│   │   └── page.js
+│   ├── globals.css
+│   ├── layout.js
+│   └── page.js
+├── components/
+│   ├── Eu.js
+│   └── Nav.js
+├── lib/
+│   ├── dates.js
+│   ├── dinheiro.js
+│   ├── habitos.js
+│   └── supabase.js
+├── public/
+├── .env.local.example
+├── .gitignore
+├── AGENTS.md
+├── eslint.config.mjs
+├── next-env.d.ts
+└── package.json
 ```
 
 ---
@@ -63,7 +85,8 @@ meu-hub/
 
 ### Prerequisites
 
-- `[Docker & Docker Compose]` or `[Node.js v20+ & Python 3.11+]`
+- **Node.js** (v18+ or v20+ recommended) and **npm**
+- A **Supabase** project with your project URL and API keys configured
 
 ### Local Setup
 
@@ -74,27 +97,35 @@ meu-hub/
     cd meu-hub
     ```
 
-2. **Configure environment variables:**
+2. **Install dependencies:**
 
     ```bash
-    cp .env.example .env
+    npm install
     ```
 
-3. **Spin up the containers:**
+3. **Configure environment variables:**
 
     ```bash
-    docker-compose up --build
+    cp .env.local.example .env.local
     ```
 
-4. **Access the application:**
+    Open `.env.local` and fill in your Supabase credentials and local environment settings.
+
+4. **Run the development server:**
+
+    ```bash
+    npm run dev
+    ```
+
+5. **Access the application:**
     - **Web Interface:** `http://localhost:3000`
-    - **API Documentation (Swagger):** `http://localhost:8000/docs`
 
 ---
 
 ## 🗺️ Roadmap
 
-- [ ] OAuth2 / JWT authentication with household/group-based access control.
+- [ ] Expand Next.js API route handlers and validation across all modules (`/compras`, `/financas`, `/tarefas`, `/tracker`).
+- [ ] Add Supabase Auth with household/group-based access control.
 - [ ] Push/webhook notifications for habit reminders and upcoming events.
-- [ ] Monthly consistency report exports in CSV/JSON.
+- [ ] Monthly habit consistency and finance report exports in CSV/JSON.
 - [ ] Two-way synchronization with the Google Calendar API.
