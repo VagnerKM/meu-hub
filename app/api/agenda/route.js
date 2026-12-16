@@ -74,7 +74,12 @@ export async function GET(request) {
         if (!url) continue;
         const idx = fontes.length;
         const nome = process.env[`CAL_${k}_NAME`] || `Agenda ${k}`;
-        const fonte = { idx, nome, erro: false };
+        const fonte = {
+            idx,
+            nome,
+            dono: process.env[`CAL_${k}_OWNER`] || null,
+            erro: false,
+        };
         fontes.push(fonte);
 
         try {
